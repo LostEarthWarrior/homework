@@ -1,0 +1,862 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title data-key="title">Интерактивный Гайд: Наследственность и Изменчивость (9 класс)</title>
+    <style>
+        :root {
+            --color-primary: #000033; /* Темно-синий (почти черный) */
+            --color-secondary: #ffffff; /* Белый */
+            --color-accent: #40e0d0; /* Бирюзовый */
+            --color-light-bg: #f4f4f9;
+            --color-shadow: rgba(0, 0, 0, 0.15);
+            --font-main: 'Arial', sans-serif;
+        }
+
+        /* Общие стили и сброс */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: var(--font-main);
+            line-height: 1.6;
+            color: var(--color-primary);
+            background-color: var(--color-secondary);
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        /* Header */
+        header.page-header {
+            background-color: var(--color-primary);
+            color: var(--color-secondary);
+            padding: 20px 0;
+            box-shadow: 0 5px 10px var(--color-shadow);
+        }
+
+        header.page-header h1 {
+            font-size: clamp(1.8em, 4vw, 2.8em);
+            margin-bottom: 5px;
+            border-left: 6px solid var(--color-accent);
+            padding-left: 15px;
+            line-height: 1.2;
+        }
+
+        header.page-header p {
+            font-size: clamp(0.9em, 2vw, 1.1em);
+            opacity: 0.8;
+            padding-left: 21px;
+        }
+
+        /* Navigation */
+        nav.main-nav {
+            background-color: var(--color-light-bg);
+            border-bottom: 2px solid var(--color-accent);
+            padding: 10px 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+        }
+
+        .nav-list {
+            list-style: none;
+            display: flex;
+            justify-content: space-around;
+            flex-wrap: wrap; /* Для мобильных: перенос на новую строку */
+        }
+
+        .nav-list a {
+            text-decoration: none;
+            color: var(--color-primary);
+            padding: 8px 15px;
+            display: block;
+            font-weight: bold;
+            transition: background-color 0.3s, color 0.3s;
+            border-radius: 5px;
+            text-align: center;
+        }
+
+        .nav-list a:hover {
+            background-color: var(--color-accent);
+            color: var(--color-primary);
+        }
+
+        /* Language Switcher */
+        .lang-switcher {
+            display: flex;
+            gap: 10px;
+            padding: 10px 0;
+            justify-content: flex-end;
+            margin-top: -10px;
+        }
+
+        .lang-switcher button {
+            background: none;
+            border: 2px solid var(--color-accent);
+            color: var(--color-secondary);
+            padding: 5px 10px;
+            cursor: pointer;
+            border-radius: 5px;
+            font-weight: bold;
+            transition: background-color 0.3s, color 0.3s;
+            line-height: 1;
+        }
+        .lang-switcher button:first-child { color: var(--color-secondary); }
+
+        .lang-switcher button:hover, .lang-switcher button.active {
+            background-color: var(--color-accent);
+            color: var(--color-primary) !important;
+        }
+
+        /* Main Content */
+        main {
+            flex-grow: 1;
+            padding: 30px 0;
+            background-color: var(--color-secondary);
+        }
+
+        /* Sections and Articles */
+        section.guide-section {
+            background-color: var(--color-secondary);
+            padding: 30px 0;
+            margin-bottom: 40px;
+            border-bottom: 2px dashed var(--color-light-bg);
+        }
+
+        section.guide-section:last-of-type {
+            border-bottom: none;
+        }
+
+        .section-title {
+            font-size: 2.2em;
+            color: var(--color-primary);
+            border-bottom: 4px solid var(--color-accent);
+            padding-bottom: 10px;
+            margin-bottom: 25px;
+            display: inline-block;
+        }
+
+        .article-block {
+            padding: 20px;
+            background-color: var(--color-light-bg);
+            border-radius: 8px;
+            margin-top: 20px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+        }
+
+        .article-block h3 {
+            color: var(--color-primary);
+            margin-top: 0;
+            margin-bottom: 15px;
+            font-size: 1.6em;
+            border-left: 4px solid var(--color-accent);
+            padding-left: 10px;
+        }
+        
+        /* Карточки для примеров */
+        .example-card {
+            background-color: var(--color-secondary);
+            border: 2px solid var(--color-accent);
+            border-radius: 10px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 5px var(--color-shadow);
+            transition: transform 0.3s;
+        }
+
+        .example-card:hover {
+            transform: translateY(-3px);
+        }
+
+        .card-header {
+            font-size: 1.7em;
+            color: var(--color-primary);
+            margin-bottom: 10px;
+            text-transform: uppercase;
+        }
+
+        .highlight {
+            color: var(--color-accent);
+            font-weight: bold;
+        }
+        
+        .table-of-words {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+        .table-of-words th, .table-of-words td {
+            border: 1px solid #ccc;
+            padding: 10px;
+            text-align: left;
+        }
+        .table-of-words th {
+            background-color: var(--color-primary);
+            color: var(--color-secondary);
+        }
+        
+        /* Формулы и специальные блоки */
+        .formula-box {
+            background-color: rgba(64, 224, 208, 0.2);
+            padding: 15px;
+            border-radius: 5px;
+            margin: 15px 0;
+            font-weight: bold;
+            text-align: center;
+            border: 1px dashed var(--color-primary);
+            font-size: 1.1em;
+        }
+
+        /* Aside (Важные моменты) */
+        aside.important-notes {
+            background-color: rgba(64, 224, 208, 0.1); /* Прозрачный бирюзовый */
+            border-left: 5px solid var(--color-accent);
+            padding: 25px;
+            margin: 40px 0;
+            border-radius: 8px;
+        }
+
+        .note-title {
+            color: var(--color-primary);
+            font-size: 1.8em;
+            margin-top: 0;
+            margin-bottom: 15px;
+        }
+
+        .note-list li {
+            margin-bottom: 10px;
+            padding-left: 5px;
+            list-style: disc;
+            margin-left: 20px;
+        }
+        
+        /* Практический блок */
+        .practice-task {
+            background-color: var(--color-secondary);
+            border: 2px solid var(--color-light-bg);
+            padding: 20px;
+            margin-bottom: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px var(--color-shadow);
+        }
+
+        .task-prompt {
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: var(--color-primary);
+            font-size: 1.1em;
+        }
+
+        .task-input {
+            padding: 10px;
+            margin-right: 10px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            width: 80%;
+            max-width: 300px;
+        }
+
+        .check-btn {
+            background-color: var(--color-primary);
+            color: var(--color-secondary);
+            border: none;
+            padding: 10px 15px;
+            cursor: pointer;
+            border-radius: 5px;
+            transition: background-color 0.3s, color 0.3s;
+            margin-top: 5px;
+        }
+
+        .check-btn:hover {
+            background-color: var(--color-accent);
+            color: var(--color-primary);
+        }
+
+        .task-result {
+            margin-top: 10px;
+            font-weight: bold;
+        }
+
+        .result-correct {
+            color: green;
+        }
+
+        .result-incorrect {
+            color: red;
+        }
+
+        /* Footer */
+        footer.page-footer {
+            background-color: var(--color-primary);
+            color: var(--color-secondary);
+            text-align: center;
+            padding: 15px 0;
+            margin-top: auto;
+        }
+
+        /* PDF/Print Button */
+        .pdf-print-btn {
+            display: block;
+            width: 280px;
+            margin: 30px auto;
+            background-color: var(--color-accent);
+            color: var(--color-primary);
+            border: none;
+            padding: 15px 20px;
+            font-size: 1.2em;
+            font-weight: bold;
+            cursor: pointer;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px var(--color-shadow);
+            transition: opacity 0.3s;
+        }
+
+        .pdf-print-btn:hover {
+            opacity: 0.8;
+        }
+
+        /* Медиа-запросы для мобильных устройств и печати */
+        @media (max-width: 768px) {
+            .nav-list {
+                /* Обеспечиваем, что меню не выпадает, а переносится по строкам */
+                justify-content: space-between;
+            }
+            .nav-list li {
+                width: 48%; /* По две кнопки в ряд */
+                margin: 5px 0;
+            }
+            .nav-list a {
+                padding: 10px 5px;
+                font-size: 0.9em;
+            }
+            .container {
+                width: 95%;
+            }
+            .task-input {
+                width: 100%;
+                margin-right: 0;
+                margin-bottom: 10px;
+            }
+            .check-btn {
+                width: 100%;
+            }
+            .lang-switcher {
+                padding: 10px 10px 0 0;
+            }
+            header.page-header h1 {
+                font-size: 1.8em;
+            }
+        }
+
+        @media print {
+            nav.main-nav, .pdf-print-btn, .lang-switcher, .task-input, .check-btn, .task-result, footer {
+                display: none !important;
+            }
+            body {
+                background-color: white !important;
+                color: black !important;
+                -webkit-print-color-adjust: exact;
+            }
+            .guide-section {
+                page-break-before: always;
+            }
+            .article-block, .example-card, .important-notes {
+                box-shadow: none;
+                background-color: white !important;
+                border: 1px solid #ccc;
+                padding: 15px;
+            }
+            .important-notes {
+                border-left: 5px solid #40e0d0 !important;
+            }
+            .highlight {
+                color: #000033 !important;
+            }
+            .table-of-words th {
+                 background-color: #eee !important;
+                 color: #000 !important;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <header class="page-header">
+        <div class="container">
+            <div class="lang-switcher">
+                <button onclick="setLanguage('kk')" id="lang-kk">🇰🇿 Қазақша</button>
+                <button onclick="setLanguage('ru')" id="lang-ru" class="active">🇷🇺 Русский</button>
+            </div>
+            <h1 data-key="header-title">Наследственность и Изменчивость</h1>
+            <p data-key="header-subtitle">Биология 9 класс: Основы Генетики и Причины Разнообразия Жизни</p>
+        </div>
+    </header>
+
+    <nav class="main-nav">
+        <div class="container">
+            <ul class="nav-list">
+                <li><a href="#intro" data-key="nav-intro">Введение</a></li>
+                <li><a href="#explanation" data-key="nav-explanation">Пояснение</a></li>
+                <li><a href="#examples" data-key="nav-examples">Примеры</a></li>
+                <li><a href="#practice" data-key="nav-practice">Практика</a></li>
+                <li><a href="#important" data-key="nav-important">Важные Моменты</a></li>
+                <li><a href="#summary" data-key="nav-summary">Резюме</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <main>
+        <div class="container">
+
+            <section id="intro" class="guide-section">
+                <h2 class="section-title" data-key="intro-title">1. Введение: Почему мы похожи и не похожи?</h2>
+                <article class="article-block">
+                    <h3 data-key="intro-h3">Что такое Генетика?</h3>
+                    <p data-key="intro-p1"><strong>Наследственность</strong> — это способность организмов передавать свои признаки (цвет глаз, форму носа) из поколения в поколение. Именно она делает вас похожими на родителей.</p>
+                    <p data-key="intro-p2"><strong>Изменчивость</strong> — это способность организмов приобретать новые признаки, отличающиеся от родительских. Именно благодаря ей в мире так много разнообразия!</p>
+                    <p data-key="intro-p3">Эти два явления неразрывно связаны и являются предметом изучения науки <strong>генетики</strong>. Без наследственности жизнь бы не сохранялась, а без изменчивости не было бы эволюции.</p>
+                </article>
+                
+
+[Image of DNA structure and chromosome]
+
+            </section>
+
+            <section id="explanation" class="guide-section">
+                <h2 class="section-title" data-key="explanation-title">2. Пояснение Темы: Основные Законы и Термины</h2>
+                
+                <article class="article-block">
+                    <h3 data-key="card-1-h">Ключевые Термины Генетики</h3>
+                    <p data-key="card-1-p">Для изучения темы необходимо четко знать базовые понятия:</p>
+
+                    <table class="table-of-words">
+                        <thead>
+                            <tr>
+                                <th data-key="table-h1">Термин</th>
+                                <th data-key="table-h2">Определение</th>
+                                <th data-key="table-h3">Пример</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><span class="highlight">Ген</span></td>
+                                <td>Участок ДНК, несущий информацию об одном признаке.</td>
+                                <td>Ген цвета глаз.</td>
+                            </tr>
+                            <tr>
+                                <td><span class="highlight">Аллель</span></td>
+                                <td>Различные состояния одного гена (например, голубой или карий цвет глаз).</td>
+                                <td><span class="highlight">A</span> — доминантный, <span class="highlight">a</span> — рецессивный.</td>
+                            </tr>
+                            <tr>
+                                <td><span class="highlight">Генотип</span></td>
+                                <td>Совокупность всех генов организма (скрытая).</td>
+                                <td><span class="highlight">AA</span>, <span class="highlight">Aa</span>, <span class="highlight">aa</span>.</td>
+                            </tr>
+                            <tr>
+                                <td><span class="highlight">Фенотип</span></td>
+                                <td>Совокупность внешних признаков организма (видимая).</td>
+                                <td>Карие глаза, зеленый горох.</td>
+                            </tr>
+                            <tr>
+                                <td><span class="highlight">Доминантный</span></td>
+                                <td>Аллель, подавляющий другой аллель (обозначается заглавной буквой А).</td>
+                                <td><span class="highlight">Карие глаза (А)</span>.</td>
+                            </tr>
+                            <tr>
+                                <td><span class="highlight">Рецессивный</span></td>
+                                <td>Аллель, проявляющийся только в гомозиготном состоянии (обозначается строчной буквой а).</td>
+                                <td><span class="highlight">Голубые глаза (аа)</span>.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </article>
+            </section>
+
+            <section id="examples" class="guide-section">
+                <h2 class="section-title" data-key="examples-title">3. Примеры: Как Работают Законы Менделя</h2>
+                
+                <article class="example-card">
+                    <h3 data-key="ex1-h3">I Закон Менделя (Единообразия Гибридов F1)</h3>
+                    <p data-key="ex1-p1">При скрещивании двух чистых линий (гомозигот), отличающихся по одной паре признаков, все потомство (F1) будет **единообразным** по генотипу и фенотипу. Если <span class="highlight">A</span> — красный цвет, <span class="highlight">а</span> — белый:</p>
+                    <div class="formula-box">P: AA (Красный) x aa (Белый) <br> F1: 100% Aa (Красный)</div>
+                    <p data-key="ex1-p2">**Пример:** Скрестили растение с красными цветками (АА) и растение с белыми (аа). Все потомство будет с красными цветками (Аа).</p>
+                    
+
+[Image of Gregor Mendel and pea plants experiment]
+
+                </article>
+
+                <article class="example-card">
+                    <h3 data-key="ex2-h3">II Закон Менделя (Расщепления)</h3>
+                    <p data-key="ex2-p1">При скрещивании гибридов F1 между собой в поколении F2 происходит **расщепление признаков** в определенной пропорции:</p>
+                    <div class="formula-box">F1: Aa x Aa <br> F2 (Генотип): 1 AA : 2 Aa : 1 aa <br> F2 (Фенотип): <span class="highlight">3</span> (Красных) : <span class="highlight">1</span> (Белый)</div>
+                    
+
+[Image of a Punnett square showing a monohybrid cross (Aa x Aa)]
+
+                </article>
+                
+                <article class="example-card">
+                    <h3 data-key="ex3-h3">Изменчивость: Типы</h3>
+                    <p data-key="ex3-p1"><strong>Модификационная (ненаследственная)</strong>: Не затрагивает гены, зависит от среды. <span class="highlight">Пример:</span> Загар на коже, который не передается детям.</p>
+                    <p data-key="ex3-p2"><strong>Генотипическая (наследственная)</strong>: Связана с изменением генов. Делится на:</p>
+                    <ul>
+                        <li><span class="highlight">Комбинативная:</span> Новые комбинации генов при половом размножении.</li>
+                        <li><span class="highlight">Мутационная:</span> Внезапные изменения в структуре ДНК.</li>
+                    </ul>
+                </article>
+            </section>
+
+            <section id="practice" class="guide-section">
+                <h2 class="section-title" data-key="practice-title">4. Практические Задания (Самопроверка)</h2>
+                <p data-key="practice-p-intro">Ответьте на вопросы, чтобы проверить свои знания. Вводите ответы в поле. (Для текстовых ответов используйте строчные буквы)</p>
+
+                <article class="practice-task">
+                    <div class="task-prompt" data-key="task-1-q">1. Как называется способность организма передавать признаки потомству? (Одно слово)</div>
+                    <input type="text" class="task-input" id="task-1-input" placeholder="Введите ответ">
+                    <button class="check-btn" onclick="checkTextAnswer(1, 'наследственность', 'тұқым қуалаушылық')" data-key="check-btn">Проверить</button>
+                    <div class="task-result" id="task-1-result"></div>
+                </article>
+
+                <article class="practice-task">
+                    <div class="task-prompt" data-key="task-2-q">2. Как называется участок ДНК, отвечающий за один признак? (Одно слово)</div>
+                    <input type="text" class="task-input" id="task-2-input" placeholder="Введите ответ">
+                    <button class="check-btn" onclick="checkTextAnswer(2, 'ген', 'ген')" data-key="check-btn">Проверить</button>
+                    <div class="task-result" id="task-2-result"></div>
+                </article>
+
+                <article class="practice-task">
+                    <div class="task-prompt" data-key="task-3-q">3. Какое название носит признак, который не проявляется в генотипе <span class="highlight">Aa</span>? (Одно слово)</div>
+                    <input type="text" class="task-input" id="task-3-input" placeholder="Введите ответ">
+                    <button class="check-btn" onclick="checkTextAnswer(3, 'рецессивный', 'рецессивті')" data-key="check-btn">Проверить</button>
+                    <div class="task-result" id="task-3-result"></div>
+                </article>
+
+                <article class="practice-task">
+                    <div class="task-prompt" data-key="task-4-q">4. Совокупность внешних признаков организма — это... (Одно слово)</div>
+                    <input type="text" class="task-input" id="task-4-input" placeholder="Введите ответ">
+                    <button class="check-btn" onclick="checkTextAnswer(4, 'фенотип', 'фенотип')" data-key="check-btn">Проверить</button>
+                    <div class="task-result" id="task-4-result"></div>
+                </article>
+
+                <article class="practice-task">
+                    <div class="task-prompt" data-key="task-5-q">5. Как называется скрещивание, в котором особи отличаются по одной паре признаков? (Одно слово)</div>
+                    <input type="text" class="task-input" id="task-5-input" placeholder="Введите ответ">
+                    <button class="check-btn" onclick="checkTextAnswer(5, 'моногибридное', 'моногибридті')" data-key="check-btn">Проверить</button>
+                    <div class="task-result" id="task-5-result"></div>
+                </article>
+
+                <article class="practice-task">
+                    <div class="task-prompt" data-key="task-6-q">6. Какой тип изменчивости НЕ передается по наследству? (Одно слово)</div>
+                    <input type="text" class="task-input" id="task-6-input" placeholder="Введите ответ">
+                    <button class="check-btn" onclick="checkTextAnswer(6, 'модификационная', 'модификациялық')" data-key="check-btn">Проверить</button>
+                    <div class="task-result" id="task-6-result"></div>
+                </article>
+
+                <article class="practice-task">
+                    <div class="task-prompt" data-key="task-7-q">7. Какое соотношение фенотипов получается во втором поколении (F2) при моногибридном скрещивании? (Число)</div>
+                    <input type="text" class="task-input" id="task-7-input" placeholder="Введите ответ">
+                    <button class="check-btn" onclick="checkTextAnswer(7, '3:1', '3:1')" data-key="check-btn">Проверить</button>
+                    <div class="task-result" id="task-7-result"></div>
+                </article>
+
+                <article class="practice-task">
+                    <div class="task-prompt" data-key="task-8-q">8. Как называют особи, имеющие одинаковые аллели одного гена (напр., <span class="highlight">AA</span>)? (Одно слово)</div>
+                    <input type="text" class="task-input" id="task-8-input" placeholder="Введите ответ">
+                    <button class="check-btn" onclick="checkTextAnswer(8, 'гомозиготные', 'гомозиготалы')" data-key="check-btn">Проверить</button>
+                    <div class="task-result" id="task-8-result"></div>
+                </article>
+
+                <article class="practice-task">
+                    <div class="task-prompt" data-key="task-9-q">9. Внезапное изменение структуры ДНК — это... (Одно слово)</div>
+                    <input type="text" class="task-input" id="task-9-input" placeholder="Введите ответ">
+                    <button class="check-btn" onclick="checkTextAnswer(9, 'мутация', 'мутация')" data-key="check-btn">Проверить</button>
+                    <div class="task-result" id="task-9-result"></div>
+                </article>
+
+                <article class="practice-task">
+                    <div class="task-prompt" data-key="task-10-q">10. Кто является основоположником учения о наследственности? (Фамилия)</div>
+                    <input type="text" class="task-input" id="task-10-input" placeholder="Введите ответ">
+                    <button class="check-btn" onclick="checkTextAnswer(10, 'мендель', 'мендель')" data-key="check-btn">Проверить</button>
+                    <div class="task-result" id="task-10-result"></div>
+                </article>
+            </section>
+
+            <section id="important" class="guide-section">
+                <aside class="important-notes">
+                    <h2 class="note-title" data-key="important-title">✔ Важные Моменты: Запомни Навсегда!</h2>
+                    <ul class="note-list">
+                        <li data-key="note-1"><strong>Ген vs Аллель:</strong> <span class="highlight">Ген</span> — это "место", <span class="highlight">Аллель</span> — это "вариант" признака.</li>
+                        <li data-key="note-2"><strong>Генотип vs Фенотип:</strong> <span class="highlight">Генотип</span> — это то, что "записано" в ДНК (например, Аа). <span class="highlight">Фенотип</span> — это то, что "видно" (например, Красный цвет).</li>
+                        <li data-key="note-3"><strong>Генотипическая Изменчивость:</strong> Только этот тип изменчивости (мутации и комбинации) имеет значение для <span class="highlight">эволюции</span>.</li>
+                        <li data-key="note-4"><strong>Решетка Пеннета (Punnett Square):</strong> Используется для <span class="highlight">визуализации</span> всех возможных комбинаций аллелей при скрещивании и для точного расчета соотношений.</li>
+                    </ul>
+                </aside>
+            </section>
+
+            <section id="summary" class="guide-section">
+                <h2 class="section-title" data-key="summary-title">5. Резюме: Уверенность в Генетике</h2>
+                <article class="article-block">
+                    <p data-key="summary-p1"><strong>Резюме:</strong> Теперь вы понимаете, что в основе всего живого лежат два взаимосвязанных процесса:</p>
+                    <ol>
+                        <li data-key="summary-li1"><span class="highlight">Наследственность:</span> сохраняет виды (человек рождает человека).</li>
+                        <li data-key="summary-li2"><span class="highlight">Изменчивость:</span> создает разнообразие (новые комбинации генов).</li>
+                    </ol>
+                    <p data-key="summary-p2">Усвоив эти ключевые термины и законы Менделя, вы заложили прочный фундамент для дальнейшего изучения биологии!</p>
+                </article>
+
+                <button class="pdf-print-btn" onclick="window.print()" data-key="pdf-btn">
+                    &#128424; Скачать PDF (Напечатать Гайд)
+                </button>
+            </section>
+
+        </div>
+    </main>
+
+    <footer class="page-footer">
+        <div class="container">
+            <p data-key="footer-text">Интерактивный учебный гайд, 9 класс | Тема: Наследственность и Изменчивость (Биология).</p>
+        </div>
+    </footer>
+
+    <script>
+        // ========================================================================
+        // 1. Система Переключения Языков (Kazakh/Russian)
+        // ========================================================================
+
+        const translations = {
+            'ru': {
+                'title': 'Интерактивный Гайд: Наследственность и Изменчивость (9 класс)',
+                'header-title': 'Наследственность и Изменчивость',
+                'header-subtitle': 'Биология 9 класс: Основы Генетики и Причины Разнообразия Жизни',
+                'nav-intro': 'Введение',
+                'nav-explanation': 'Пояснение',
+                'nav-examples': 'Примеры',
+                'nav-practice': 'Практика',
+                'nav-important': 'Важные Моменты',
+                'nav-summary': 'Резюме',
+
+                'intro-title': '1. Введение: Почему мы похожи и не похожи?',
+                'intro-h3': 'Что такое Генетика?',
+                'intro-p1': '<strong>Наследственность</strong> — это способность организмов передавать свои признаки (цвет глаз, форму носа) из поколения в поколение. Именно она делает вас похожими на родителей.',
+                'intro-p2': '<strong>Изменчивость</strong> — это способность организмов приобретать новые признаки, отличающиеся от родительских. Именно благодаря ей в мире так много разнообразия!',
+                'intro-p3': 'Эти два явления неразрывно связаны и являются предметом изучения науки <strong>генетики</strong>. Без наследственности жизнь бы не сохранялась, а без изменчивости не было бы эволюции.',
+                
+                'explanation-title': '2. Пояснение Темы: Основные Законы и Термины',
+                'card-1-h': 'Ключевые Термины Генетики',
+                'card-1-p': 'Для изучения темы необходимо четко знать базовые понятия:',
+                'table-h1': 'Термин', 'table-h2': 'Определение', 'table-h3': 'Пример',
+                
+                'examples-title': '3. Примеры: Как Работают Законы Менделя',
+                'ex1-h3': 'I Закон Менделя (Единообразия Гибридов F1)',
+                'ex1-p1': 'При скрещивании двух чистых линий (гомозигот), отличающихся по одной паре признаков, все потомство (F1) будет <strong>единообразным</strong> по генотипу и фенотипу. Если <span class="highlight">A</span> — красный цвет, <span class="highlight">а</span> — белый:',
+                'ex1-p2': '<strong>Пример:</strong> Скрестили растение с красными цветками (АА) и растение с белыми (аа). Все потомство будет с красными цветками (Аа).',
+                'ex2-h3': 'II Закон Менделя (Расщепления)',
+                'ex2-p1': 'При скрещивании гибридов F1 между собой в поколении F2 происходит <strong>расщепление признаков</strong> в определенной пропорции:',
+                'ex3-h3': 'Изменчивость: Типы',
+                'ex3-p1': '<strong>Модификационная (ненаследственная)</strong>: Не затрагивает гены, зависит от среды. <span class="highlight">Пример:</span> Загар на коже, который не передается детям.',
+                'ex3-p2': '<strong>Генотипическая (наследственная)</strong>: Связана с изменением генов. Делится на:',
+
+                'practice-title': '4. Практические Задания (Самопроверка)',
+                'practice-p-intro': 'Ответьте на вопросы, чтобы проверить свои знания. Вводите ответы в поле. (Для текстовых ответов используйте строчные буквы)',
+                'task-1-q': '1. Как называется способность организма передавать признаки потомству? (Одно слово)',
+                'task-2-q': '2. Как называется участок ДНК, отвечающий за один признак? (Одно слово)',
+                'task-3-q': '3. Какое название носит признак, который не проявляется в генотипе <span class="highlight">Aa</span>? (Одно слово)',
+                'task-4-q': '4. Совокупность внешних признаков организма — это... (Одно слово)',
+                'task-5-q': '5. Как называется скрещивание, в котором особи отличаются по одной паре признаков? (Одно слово)',
+                'task-6-q': '6. Какой тип изменчивости НЕ передается по наследству? (Одно слово)',
+                'task-7-q': '7. Какое соотношение фенотипов получается во втором поколении (F2) при моногибридном скрещивании? (Число)',
+                'task-8-q': '8. Как называют особи, имеющие одинаковые аллели одного гена (напр., <span class="highlight">AA</span>)? (Одно слово)',
+                'task-9-q': '9. Внезапное изменение структуры ДНК — это... (Одно слово)',
+                'task-10-q': '10. Кто является основоположником учения о наследственности? (Фамилия)',
+                'check-btn': 'Проверить',
+                'result-correct': '✅ Верно!',
+                'result-incorrect': '❌ Неверно. Попробуйте еще раз. (Ожидается: ',
+                'input-placeholder': 'Введите ответ',
+
+                'important-title': '✔ Важные Моменты: Запомни Навсегда!',
+                'note-1': '<strong>Ген vs Аллель:</strong> <span class="highlight">Ген</span> — это "место", <span class="highlight">Аллель</span> — это "вариант" признака.',
+                'note-2': '<strong>Генотип vs Фенотип:</strong> <span class="highlight">Генотип</span> — это то, что "записано" в ДНК (например, Аа). <span class="highlight">Фенотип</span> — это то, что "видно" (например, Красный цвет).',
+                'note-3': '<strong>Генотипическая Изменчивость:</strong> Только этот тип изменчивости (мутации и комбинации) имеет значение для <span class="highlight">эволюции</span>.',
+                'note-4': '<strong>Решетка Пеннета (Punnett Square):</strong> Используется для <span class="highlight">визуализации</span> всех возможных комбинаций аллелей при скрещивании и для точного расчета соотношений.',
+
+                'summary-title': '5. Резюме: Уверенность в Генетике',
+                'summary-p1': '<strong>Резюме:</strong> Теперь вы понимаете, что в основе всего живого лежат два взаимосвязанных процесса:',
+                'summary-li1': '<span class="highlight">Наследственность:</span> сохраняет виды (человек рождает человека).',
+                'summary-li2': '<span class="highlight">Изменчивость:</span> создает разнообразие (новые комбинации генов).',
+                'summary-p2': 'Усвоив эти ключевые термины и законы Менделя, вы заложили прочный фундамент для дальнейшего изучения биологии!',
+                'pdf-btn': '&#128424; Скачать PDF (Напечатать Гайд)',
+                'footer-text': 'Интерактивный учебный гайд, 9 класс | Тема: Наследственность и Изменчивость (Биология).',
+            },
+            'kk': {
+                'title': 'Интерактивті Нұсқаулық: Тұқым Қуалаушылық және Өзгергіштік (9 сынып)',
+                'header-title': 'Тұқым Қуалаушылық және Өзгергіштік',
+                'header-subtitle': 'Биология 9 сынып: Генетика Негіздері және Тіршілік Әртүрлілігінің Себептері',
+                'nav-intro': 'Кіріспе',
+                'nav-explanation': 'Түсіндірме',
+                'nav-examples': 'Мысалдар',
+                'nav-practice': 'Тәжірибе',
+                'nav-important': 'Маңызды Сәттер',
+                'nav-summary': 'Қорытынды',
+
+                'intro-title': '1. Кіріспе: Неліктен біз ұқсас және ұқсас емеспіз?',
+                'intro-h3': 'Генетика деген не?',
+                'intro-p1': '<strong>Тұқым қуалаушылық</strong> — бұл организмдердің өз белгілерін (көз түсі, мұрын пішіні) ұрпақтан ұрпаққа беру қабілеті. Сізді ата-анаңызға ұқсас ететін осы қабілет.',
+                'intro-p2': '<strong>Өзгергіштік</strong> — бұл организмдердің ата-анасынан өзгеше, жаңа белгілерді қабылдау қабілеті. Әлемдегі осыншама әртүрлілік осыған байланысты!',
+                'intro-p3': 'Бұл екі құбылыс тығыз байланысты және <strong>генетика</strong> ғылымының зерттеу пәні болып табылады. Тұқым қуалаушылықсыз өмір сақталмас еді, ал өзгергіштіксіз эволюция болмас еді.',
+                
+                'explanation-title': '2. Тақырыпты Түсіндіру: Негізгі Заңдар мен Терминдер',
+                'card-1-h': 'Генетиканың Негізгі Терминдері',
+                'card-1-p': 'Тақырыпты меңгеру үшін базалық ұғымдарды нақты білу қажет:',
+                'table-h1': 'Термин', 'table-h2': 'Анықтама', 'table-h3': 'Мысал',
+                
+                'examples-title': '3. Мысалдар: Мендель Заңдары Қалай Жұмыс істейді?',
+                'ex1-h3': 'I Мендель Заңы (F1 будандарының біркелкілігі)',
+                'ex1-p1': 'Бір жұп белгі бойынша ерекшеленетін екі таза желіні (гомозиготаларды) будандастырғанда, барлық ұрпақ (F1) генотипі және фенотипі бойынша **біркелкі** болады. Егер <span class="highlight">A</span> — қызыл түс, <span class="highlight">а</span> — ақ болса:',
+                'ex1-p2': '<strong>Мысал:</strong> Қызыл гүлді (АА) өсімдікті ақ гүлді (аа) өсімдікпен будандастырды. Барлық ұрпақ қызыл гүлді болады (Аа).',
+                'ex2-h3': 'II Мендель Заңы (Ажырау)',
+                'ex2-p1': 'F1 будандарын өзара будандастырғанда, F2 ұрпағында белгілердің **ажырауы** белгілі бір пропорцияда жүреді:',
+                'ex3-h3': 'Өзгергіштік: Түрлері',
+                'ex3-p1': '<strong>Модификациялық (тұқым қуаламайтын)</strong>: Гендерге әсер етпейді, қоршаған ортаға байланысты. <span class="highlight">Мысал:</span> Терідегі күнге күйген дақ, ол балаларға берілмейді.',
+                'ex3-p2': '<strong>Генотиптік (тұқым қуалайтын)</strong>: Гендердің өзгеруімен байланысты. Ол бөлінеді:',
+
+                'practice-title': '4. Тәжірибелік Тапсырмалар (Өзін-өзі Тексеру)',
+                'practice-p-intro': 'Біліміңізді тексеру үшін сұрақтарға жауап беріңіз. Жауаптарды өріске енгізіңіз. (Мәтіндік жауаптар үшін кіші әріптерді қолданыңыз)',
+                'task-1-q': '1. Организмнің белгілерді ұрпаққа беру қабілеті қалай аталады? (Бір сөз)',
+                'task-2-q': '2. Бір белгіге жауап беретін ДНҚ учаскесі қалай аталады? (Бір сөз)',
+                'task-3-q': '3. <span class="highlight">Aa</span> генотипінде көрінбейтін белгінің атауы қандай? (Бір сөз)',
+                'task-4-q': '4. Организмнің сыртқы белгілерінің жиынтығы — бұл... (Бір сөз)',
+                'task-5-q': '5. Даралар бір жұп белгі бойынша ерекшеленетін будандастыру қалай аталады? (Бір сөз)',
+                'task-6-q': '6. Өзгергіштіктің қай түрі тұқым қуаламайды? (Бір сөз)',
+                'task-7-q': '7. Моногибридті будандастыруда екінші ұрпақта (F2) фенотиптердің қандай арақатынасы алынады? (Сан)',
+                'task-8-q': '8. Бір геннің бірдей аллельдері бар даралар (<span class="highlight">AA</span> сияқты) қалай аталады? (Бір сөз)',
+                'task-9-q': '9. ДНҚ құрылымының кенеттен өзгеруі — бұл... (Бір сөз)',
+                'task-10-q': '10. Тұқым қуалаушылық туралы ілімнің негізін қалаушы кім? (Тегі)',
+                'check-btn': 'Тексеру',
+                'result-correct': '✅ Дұрыс!',
+                'result-incorrect': '❌ Қате. Қайталап көріңіз. (Күтілетін жауап: ',
+                'input-placeholder': 'Жауабын енгізіңіз',
+
+                'important-title': '✔ Маңызды Сәттер: Мәңгі Есте Сақта!',
+                'note-1': '<strong>Ген vs Аллель:</strong> <span class="highlight">Ген</span> — бұл "орын", <span class="highlight">Аллель</span> — бұл белгінің "нұсқасы".',
+                'note-2': '<strong>Генотип vs Фенотип:</strong> <span class="highlight">Генотип</span> — бұл ДНҚ-да "жазылған" (мысалы, Аа). <span class="highlight">Фенотип</span> — бұл "көрінетін" (мысалы, Қызыл түс).',
+                'note-3': '<strong>Генотиптік Өзгергіштік:</strong> Тек осы өзгергіштік түрі (мутация және комбинация) <span class="highlight">эволюция</span> үшін маңызды.',
+                'note-4': '<strong>Пеннет Торы (Punnett Square):</strong> Будандастыру кезіндегі аллельдердің барлық мүмкін комбинацияларын <span class="highlight">визуалдау</span> және арақатынастарды дәл есептеу үшін қолданылады.',
+
+                'summary-title': '5. Қорытынды: Генетикадағы Сенімділік',
+                'summary-p1': '<strong>Қорытынды:</strong> Енді сіз барлық тірі ағзалардың негізінде екі өзара байланысты процесс жатқанын түсінесіз:',
+                'summary-li1': '<span class="highlight">Тұқым қуалаушылық:</span> түрлерді сақтайды (адам адамды туады).',
+                'summary-li2': '<span class="highlight">Өзгергіштік:</span> әртүрлілік жасайды (гендердің жаңа комбинациялары).',
+                'summary-p2': 'Осы негізгі терминдер мен Мендель заңдарын меңгеру арқылы сіз биологияны одан әрі оқу үшін берік негіз қаладыңыз!',
+                'pdf-btn': '&#128424; PDF Жүктеу (Нұсқаулықты Басып Шығару)',
+                'footer-text': 'Интерактивті оқу нұсқаулығы, 9 сынып | Тақырыбы: Тұқым Қуалаушылық және Өзгергіштік (Биология).',
+            }
+        };
+
+        let currentLang = 'ru';
+
+        function setLanguage(lang) {
+            currentLang = lang;
+            document.documentElement.lang = lang;
+
+            // Обновление кнопок
+            document.getElementById('lang-kk').classList.remove('active');
+            document.getElementById('lang-ru').classList.remove('active');
+            document.getElementById(`lang-${lang}`).classList.add('active');
+
+            // Обновление всех элементов с data-key
+            document.querySelectorAll('[data-key]').forEach(element => {
+                const key = element.getAttribute('data-key');
+                if (translations[lang][key]) {
+                    element.innerHTML = translations[lang][key];
+                }
+            });
+
+            // Обновление заголовка страницы
+            document.title = translations[lang]['title'];
+
+            // Обновление плейсхолдеров
+            document.querySelectorAll('#practice .task-input').forEach(input => {
+                input.placeholder = translations[lang]['input-placeholder'];
+            });
+
+            // Сброс результатов проверки при смене языка
+            document.querySelectorAll('.task-result').forEach(result => {
+                result.innerHTML = '';
+                result.className = 'task-result';
+            });
+        }
+
+        // ========================================================================
+        // 2. Система Проверки Ответов
+        // ========================================================================
+        
+        // Вспомогательная функция для стандартизации текстовых ответов
+        function standardizeText(text) {
+            if (!text) return '';
+            // Удаление знаков препинания, приведение к нижнему регистру, замена 'ё' на 'е'
+            // Включая казахские специфические символы
+            return text.toLowerCase().trim().replace(/[^a-zа-яәіңғүұқөһ: \s]/g, '').replace(/\s+/g, ' ').replace(/ё/g, 'е');
+        }
+
+        // Проверка для текстовых/числовых ответов
+        function checkTextAnswer(taskId, ruAnswer, kkAnswer) {
+            const inputElement = document.getElementById(`task-${taskId}-input`);
+            const resultElement = document.getElementById(`task-${taskId}-result`);
+            
+            const userAnswer = standardizeText(inputElement.value);
+            
+            // Стандартизируем правильные ответы
+            const expectedRu = standardizeText(ruAnswer);
+            const expectedKk = standardizeText(kkAnswer);
+
+            let isCorrect = false;
+            let expectedDisplay = ''; 
+
+            if (currentLang === 'ru') {
+                isCorrect = (userAnswer === expectedRu);
+                expectedDisplay = ruAnswer;
+            } else { // kk
+                isCorrect = (userAnswer === expectedKk);
+                expectedDisplay = kkAnswer;
+            }
+
+            showResult(resultElement, isCorrect, expectedDisplay);
+        }
+
+        // Функция отображения результата
+        function showResult(resultElement, isCorrect, expectedAnswer) {
+            if (isCorrect) {
+                resultElement.innerHTML = translations[currentLang]['result-correct'];
+                resultElement.className = 'task-result result-correct';
+            } else {
+                let incorrectMessage = translations[currentLang]['result-incorrect'];
+                
+                // Для неверного ответа показываем подсказку в скобках
+                resultElement.innerHTML = incorrectMessage + expectedAnswer.toUpperCase() + ')';
+                
+                resultElement.className = 'task-result result-incorrect';
+            }
+        }
+
+
+        // Вызываем функцию для установки языка по умолчанию (Русский) при загрузке
+        document.addEventListener('DOMContentLoaded', () => {
+            setLanguage('ru');
+        });
+    </script>
+</body>
+</html>
